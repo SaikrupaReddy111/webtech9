@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Weather Graph</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h2>Weather Graph</h2>
+
+<input type="text" id="city" placeholder="Enter city">
+<button onclick="getWeather()">Get Weather</button>
+
+<br><br>
+
+<canvas id="chart" width="600" height="300"></canvas>
+
+<script>
+
+const apiKey = "c41c17cedbe36bf082ad5a075fa9a414"; // ✅ Your API key
+
+// ES6 Async/Await + Arrow Function
+const getWeather = async () => {
+  const city = document.getElementById("city").value;
+
+  if (!city) {
+    alert("Please enter a city");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`
+    );
+
+    const data = await response.json();
+
+    // ✅ SHOW RESPONSE (DEBUG)
+    alert("Response: " + data.message);
+
+    // ✅ Proper error handling
+    if (data.cod == 401) {
+      alert("❌ Invalid API Key");
+      return;
+    }
+
+    if (data.cod == "404") {
+      alert("❌ City not found");
+      return;
+    }
+
+    // ✅ Process data (ES6 map)
+    const temps = data.list.map(item => item.main.temp);
+    const labels = data.list.map(item => item.dt_txt);
+
+    displayGraph(labels, temps);
+
+  } catch (error) {
+    alert("Error: " + error);
+  }
+};
+
+// Callback Function
+const displayGraph = (labels, temps) => {
+
+  const ctx = document.getElementById("chart").getContext("2d");
+
+  // Destroy previous chart
+  if (window.myChart) {
+    window.myChart.destroy();
+  }
+
+  window.myChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Temperature (°C)",
+        data: temps,
+        borderWidth: 2
+      }]
+    }
+  });
+};
+
+</script>
+
+</body>
+</html>
